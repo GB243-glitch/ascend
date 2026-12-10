@@ -28,7 +28,7 @@ Sans variables Supabase, l'application démarre et affiche un avertissement sur 
 
 ### Base de données
 
-Appliquer `supabase/migrations/` au projet Supabase (CLI `supabase db push`, ou l'éditeur SQL).
+Projet Supabase : `ascend` (réf. `zemvzbitncvnueacynen`, région eu-west-1). Les migrations de `supabase/migrations/` y sont appliquées. Pour un nouvel environnement : `supabase db push`, ou l'éditeur SQL dans l'ordre des fichiers.
 
 ## Vérifications
 
