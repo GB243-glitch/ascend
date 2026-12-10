@@ -222,3 +222,19 @@ export function parseAnnualPlan(form: FormData): Parsed<AnnualPlanInput> {
   if (!theme && Object.keys(intentions).length === 0) return { ok: false, error: "Donnez un thème ou au moins une intention." };
   return { ok: true, data: { theme, intentions } };
 }
+
+export type RemindersInput = { evening_review_at: string; weekly_review_day: number };
+
+export function parseReminders(form: FormData): Parsed<RemindersInput> {
+  const time = text(form, "evening_review_at");
+  const dayText = text(form, "weekly_review_day");
+  const day = /^[0-6]$/.test(dayText) ? Number(dayText) : NaN;
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { ok: false, error: "Choisissez une heure valide." };
+  if (!Number.isInteger(day) || day < 0 || day > 6) return { ok: false, error: "Choisissez un jour." };
+  return { ok: true, data: { evening_review_at: time, weekly_review_day: day } };
+}
+
+/** Typed confirmation for irreversible actions. */
+export function isDeletionConfirmed(form: FormData): boolean {
+  return text(form, "confirmation").toUpperCase() === "SUPPRIMER";
+}

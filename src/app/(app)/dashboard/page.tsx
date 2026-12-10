@@ -8,8 +8,10 @@ import { ScoreRing } from "@/components/ui/score-ring";
 import { ButtonLink } from "@/components/ui/button";
 import { toggleAction, toggleHabit } from "@/lib/actions/planning";
 import { requireOnboardedContext } from "@/lib/data/context";
-import { getDayActions, getRecentReviews, getTodayHabits } from "@/lib/data/queries";
-import { addDays, formatDayLong, formatDayShort } from "@/lib/dates";
+import { getDayActions, getPeriodReview, getRecentReviews, getSettings, getTodayHabits } from "@/lib/data/queries";
+import { periodBounds } from "@/lib/periods";
+import Link from "next/link";
+import { addDays, formatDayLong, formatDayShort, nowTimeIn, weekdayOf } from "@/lib/dates";
 import { DOMAINS, findDomain } from "@/lib/navigation";
 import { averageRating, completionRate, domainScores, globalScore } from "@/lib/scores";
 import { cn } from "@/lib/cn";
@@ -18,7 +20,14 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 async function Dashboard() {
   const ctx = await requireOnboardedContext();
-  const [actions, habits, reviews] = await Promise.all([getDayActions(ctx), getTodayHabits(ctx), getRecentReviews(ctx, 7)]);
+  const week = periodBounds("week", ctx.today);
+  const [actions, habits, reviews, settings, weeklyReview] = await Promise.all([
+    getDayActions(ctx),
+    getTodayHabits(ctx),
+    getRecentReviews(ctx, 7),
+    getSettings(ctx),
+    getPeriodReview(ctx, "week", week.start),
+  ]);
 
   const latest = reviews[0] ?? null;
   const reviewedToday = latest?.period_start === ctx.today;
@@ -27,11 +36,19 @@ async function Dashboard() {
   const actionsDone = actions.today.filter((a) => a.done_at).length;
   const habitsDone = habits.filter((h) => h.doneToday).length;
   const dayRate = completionRate(actionsDone + habitsDone, actions.today.length + habits.length);
-  const week = Array.from({ length: 7 }, (_, i) => addDays(ctx.today, i - 6)).map((day) => ({
+  const lastDays = Array.from({ length: 7 }, (_, i) => addDays(ctx.today, i - 6)).map((day) => ({
     day,
     average: averageRating(reviews.find((r) => r.period_start === day)?.ratings ?? []),
   }));
   const name = ctx.profile?.display_name;
+  const eveningAt = settings?.evening_review_at.slice(0, 5) ?? "21:00";
+  const reminders: { href: string; text: string }[] = [];
+  if (!reviewedToday && nowTimeIn(ctx.profile?.timezone ?? "") >= eveningAt) {
+    reminders.push({ href: "/revues/quotidienne", text: "C'est l'heure de votre revue du soir : cinq minutes pour faire le point." });
+  }
+  if (settings && weekdayOf(ctx.today) === settings.weekly_review_day && !weeklyReview) {
+    reminders.push({ href: "/revues/hebdomadaire", text: "C'est le jour de votre revue de la semaine." });
+  }
 
   return (
     <>
@@ -48,6 +65,24 @@ async function Dashboard() {
           <ButtonLink href="/revues/quotidienne">Commencer la revue du soir</ButtonLink>
         )}
       </div>
+
+      {reminders.length > 0 && (
+        <ul className="flex flex-col gap-2" aria-label="Rappels">
+          {reminders.map((r) => (
+            <li key={r.href}>
+              <Link
+                href={r.href}
+                className="flex items-center justify-between gap-3 rounded-lg border border-primary/40 bg-primary/10 px-4 py-3 text-[15px] hover:bg-primary/15"
+              >
+                <span>{r.text}</span>
+                <span aria-hidden="true" className="text-link">
+                  →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-12">
         <Card className="flex flex-col gap-4 lg:col-span-5">
@@ -152,7 +187,7 @@ async function Dashboard() {
             />
           ) : (
             <ul className="flex flex-col gap-2">
-              {week.map(({ day, average }) => (
+              {lastDays.map(({ day, average }) => (
                 <li key={day} className="grid grid-cols-[64px_1fr_40px] items-center gap-3 text-[13px]">
                   <span className="text-text-muted">{formatDayShort(day)}</span>
                   <ProgressBar

@@ -172,6 +172,42 @@ export type AnnualPlanRow = {
   updated_at: string;
 };
 
+export type UserSettingsRow = {
+  user_id: string;
+  theme: "system" | "dark" | "light";
+  companion_enabled: boolean;
+  companion_variant: "none" | "female" | "male";
+  reduced_motion: boolean;
+  morning_ritual_at: string;
+  evening_review_at: string;
+  /** 0 = Sunday … 6 = Saturday. */
+  weekly_review_day: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type LearningProgressRow = { id: string; user_id: string; item_slug: string; completed_at: string };
+
+export type MilestoneRow = {
+  id: string;
+  user_id: string;
+  goal_id: string;
+  title: string;
+  due_on: string | null;
+  reached_at: string | null;
+  position: number;
+  created_at: string;
+};
+
+export type ConsentRow = {
+  id: string;
+  user_id: string;
+  domain_code: DomainCode;
+  scope: "ai_read" | "analytics";
+  granted_at: string;
+  revoked_at: string | null;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -186,6 +222,10 @@ export type Database = {
       review_answers: Table<ReviewAnswerRow, "user_id" | "review_id" | "question_key">;
       life_visions: Table<LifeVisionRow, "user_id" | "statement" | "version">;
       annual_plans: Table<AnnualPlanRow, "user_id" | "year">;
+      user_settings: Table<UserSettingsRow, "user_id">;
+      learning_progress: Table<LearningProgressRow, "user_id" | "item_slug">;
+      milestones: Table<MilestoneRow, "user_id" | "goal_id" | "title">;
+      consents: Table<ConsentRow, "user_id" | "domain_code" | "scope">;
       metrics: Table<MetricRow, "user_id" | "domain_code" | "name">;
       metric_entries: Table<MetricEntryRow, "user_id" | "metric_id" | "recorded_on" | "value">;
     };
@@ -195,6 +235,7 @@ export type Database = {
         Args: { p_day: string; p_ratings: Partial<Record<DomainCode, number>>; p_answers: Record<string, string> };
         Returns: string;
       };
+      delete_my_account: { Args: Record<string, never>; Returns: undefined };
       submit_period_review: {
         Args: {
           p_period: "week" | "month" | "quarter" | "year";

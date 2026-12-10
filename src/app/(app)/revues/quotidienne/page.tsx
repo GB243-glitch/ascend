@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { ActionForm } from "@/components/ui/action-form";
 import { ButtonLink } from "@/components/ui/button";
+import { PrintButton } from "@/components/ui/print-button";
 import { ReviewAnswers, ReviewFields, ReviewRatings } from "@/components/forms/review-fields";
 import { submitDailyReview } from "@/lib/actions/review";
 import { requireOnboardedContext } from "@/lib/data/context";
@@ -30,9 +31,12 @@ function Summary({ review }: { review: DailyReview }) {
         </Card>
       )}
       <p className="text-sm text-text-muted">La revue de ce soir est close. Rendez-vous demain soir.</p>
-      <ButtonLink href="/dashboard" variant="secondary" className="w-max">
-        Retour au dashboard
-      </ButtonLink>
+      <div className="flex flex-wrap gap-3 print:hidden">
+        <ButtonLink href="/dashboard" variant="secondary" className="w-max">
+          Retour au dashboard
+        </ButtonLink>
+        <PrintButton />
+      </div>
     </>
   );
 }

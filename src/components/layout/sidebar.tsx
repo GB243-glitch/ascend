@@ -30,7 +30,7 @@ function GroupLabel({ children }: { children: React.ReactNode }) {
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Navigation principale" className="hidden w-60 shrink-0 flex-col gap-0.5 border-r border-border bg-surface px-4 py-6 lg:flex">
+    <nav aria-label="Navigation principale" className="hidden w-60 shrink-0 print:hidden flex-col gap-0.5 border-r border-border bg-surface px-4 py-6 lg:flex">
       <Link href="/dashboard" className="px-2 pb-5" aria-label="ASCEND, retour au dashboard">
         <Logo />
       </Link>

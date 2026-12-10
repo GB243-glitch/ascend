@@ -318,3 +318,18 @@ export async function getJourneyData(ctx: AppContext): Promise<JourneyData> {
 
   return { vision: visions[0] ?? null, visionCount: visions.length, plan: planRes.data, timeline };
 }
+
+export async function getReadSheets({ supabase }: AppContext): Promise<Set<string>> {
+  const { data } = await supabase.from("learning_progress").select("item_slug");
+  return new Set((data ?? []).map((r) => r.item_slug));
+}
+
+export async function getActiveHabitTitles({ supabase }: AppContext): Promise<Set<string>> {
+  const { data } = await supabase.from("habits").select("title").eq("active", true);
+  return new Set((data ?? []).map((r) => r.title));
+}
+
+export async function getSettings({ supabase, userId }: AppContext): Promise<import("@/lib/supabase/database.types").UserSettingsRow | null> {
+  const { data } = await supabase.from("user_settings").select("*").eq("user_id", userId).maybeSingle();
+  return data;
+}

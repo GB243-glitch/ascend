@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card, CardTitle } from "@/components/ui/card";
 import { ActionForm } from "@/components/ui/action-form";
+import { PrintButton } from "@/components/ui/print-button";
 import { ReviewAnswers, ReviewFields, ReviewRatings } from "@/components/forms/review-fields";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { submitPeriodReview } from "@/lib/actions/review";
@@ -112,7 +113,7 @@ export async function PeriodReview({ period, slug, previous }: { period: LongPer
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[15px] font-semibold">{periodLabel(period, bounds)}</p>
-        <nav aria-label="Choix de la période" className="flex gap-1 rounded-lg border border-border bg-surface p-1 text-sm">
+        <nav aria-label="Choix de la période" className="print:hidden flex gap-1 rounded-lg border border-border bg-surface p-1 text-sm">
           <Link
             href={`/revues/${slug}`}
             aria-current={!previous ? "page" : undefined}
@@ -143,7 +144,10 @@ export async function PeriodReview({ period, slug, previous }: { period: LongPer
               <ReviewAnswers review={review} questions={questions} />
             </Card>
           )}
-          <p className="text-sm text-text-muted">Cette revue est enregistrée et close.</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-text-muted">Cette revue est enregistrée et close.</p>
+            <PrintButton />
+          </div>
         </>
       ) : (
         <Card>
@@ -156,7 +160,7 @@ export async function PeriodReview({ period, slug, previous }: { period: LongPer
       )}
 
       {others.length > 0 && (
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-3 print:hidden">
           <h2 className="font-display text-lg font-semibold">Revues précédentes</h2>
           <ul className="flex flex-col gap-2">
             {others.map((r) => {
