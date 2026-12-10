@@ -50,3 +50,12 @@ export function formatDayShort(isoDate: string): string {
 
 /** "lun." style label for a weekday index. */
 export const WEEKDAY_LABELS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"] as const;
+
+/** Current wall-clock time "HH:MM" in the given time zone. */
+export function nowTimeIn(timezone: string, now: Date = new Date()): string {
+  const zone = isValidTimezone(timezone) ? timezone : DEFAULT_TIMEZONE;
+  const text = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+  return text;
+}
+
+export const WEEKDAY_NAMES = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"] as const;

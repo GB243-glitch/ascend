@@ -13,7 +13,9 @@ const inputClass =
 
 export function LoginForm() {
   const [mode, setMode] = useState<Mode>("signin");
-  const suite = useSearchParams().get("suite") ?? "";
+  const searchParams = useSearchParams();
+  const suite = searchParams.get("suite") ?? "";
+  const accountDeleted = searchParams.get("compte") === "supprime";
   const [signInState, signInAction, signingIn] = useActionState<AuthFormState, FormData>(signIn, {});
   const [signUpState, signUpAction, signingUp] = useActionState<AuthFormState, FormData>(signUp, {});
   const state = mode === "signin" ? signInState : signUpState;
@@ -21,6 +23,11 @@ export function LoginForm() {
 
   return (
     <div className="flex flex-col gap-6">
+      {accountDeleted && (
+        <p role="status" className="rounded-md border border-success/40 bg-success/10 p-3 text-sm text-success">
+          Votre compte et toutes vos données ont été supprimés.
+        </p>
+      )}
       <div role="tablist" aria-label="Choix du formulaire" className="flex w-max gap-1 rounded-lg border border-border bg-surface p-1 text-sm">
         {(["signin", "signup"] as const).map((m) => (
           <button

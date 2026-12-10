@@ -23,7 +23,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigation"
-      className="fixed inset-x-3 bottom-4 z-20 grid h-[68px] grid-cols-5 items-center rounded-[22px] border border-border-strong bg-elevated/90 text-center text-[11px] backdrop-blur-md lg:hidden"
+      className="print:hidden fixed inset-x-3 bottom-4 z-20 grid h-[68px] grid-cols-5 items-center rounded-[22px] border border-border-strong bg-elevated/90 text-center text-[11px] backdrop-blur-md lg:hidden"
     >
       {MOBILE_NAV.map((item) => {
         const active = isActivePath(pathname, item.href);
