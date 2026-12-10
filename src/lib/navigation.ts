@@ -32,6 +32,9 @@ export type NavItem = { href: string; label: string };
 
 export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/objectifs", label: "Goals" },
+  { href: "/saisie", label: "Quick Entry" },
+  { href: "/journal", label: "Journal" },
   { href: "/parcours", label: "My Journey" },
 ];
 
@@ -42,15 +45,19 @@ export const SECONDARY_NAV: readonly NavItem[] = [
 ];
 
 /** Mobile bottom bar: five entries, the centre one is quick entry. */
-export const MOBILE_NAV: readonly (NavItem & { icon: "home" | "target" | "plus" | "chart" | "chat" })[] = [
+export const MOBILE_NAV: readonly (NavItem & { icon: "home" | "target" | "plus" | "chart" | "book" })[] = [
   { href: "/dashboard", label: "Aujourd'hui", icon: "home" },
   { href: "/objectifs", label: "Objectifs", icon: "target" },
   { href: "/saisie", label: "Saisir", icon: "plus" },
   { href: "/revues/quotidienne", label: "Revues", icon: "chart" },
-  { href: "/coach", label: "Coach", icon: "chat" },
+  { href: "/journal", label: "Journal", icon: "book" },
 ];
 
 /** True when the current path is the item or one of its sub-pages. */
 export function isActivePath(current: string, href: string): boolean {
   return current === href || current.startsWith(`${href}/`);
+}
+
+export function findDomain(code: string): Domain | undefined {
+  return DOMAINS.find((d) => d.code === code);
 }

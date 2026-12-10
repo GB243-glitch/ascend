@@ -8,4 +8,6 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f tests/00_auth_stub.sql
 for f in migrations/*.sql; do
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
 done
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f tests/10_rls_test.sql
+for t in tests/[1-9]*_test.sql; do
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$t"
+done

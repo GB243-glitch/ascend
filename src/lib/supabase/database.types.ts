@@ -1,0 +1,153 @@
+/**
+ * Types of the tables the app reads and writes, kept in line with
+ * supabase/migrations. Generated types from Supabase can replace this file
+ * (`supabase gen types typescript`); this compact version narrows the
+ * checked text columns to their allowed values.
+ */
+
+export type DomainCode = "physical" | "intellectual" | "relational" | "spiritual" | "financial";
+export type GoalHorizon = "year" | "quarter" | "month";
+export type GoalStatus = "active" | "paused" | "completed" | "abandoned";
+export type ReviewPeriod = "day" | "week" | "month" | "quarter" | "year";
+
+type Table<Row, Required extends keyof Row> = {
+  Row: Row;
+  Insert: Pick<Row, Required> & Partial<Omit<Row, Required>>;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+export type ProfileRow = {
+  user_id: string;
+  display_name: string | null;
+  birth_date: string | null;
+  timezone: string;
+  locale: "fr" | "en";
+  onboarded_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GoalRow = {
+  id: string;
+  user_id: string;
+  domain_code: DomainCode;
+  parent_goal_id: string | null;
+  annual_plan_id: string | null;
+  horizon: GoalHorizon;
+  title: string;
+  success_criterion: string | null;
+  target_value: number | null;
+  target_unit: string | null;
+  due_on: string | null;
+  status: GoalStatus;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ActionRow = {
+  id: string;
+  user_id: string;
+  goal_id: string | null;
+  domain_code: DomainCode;
+  title: string;
+  planned_on: string;
+  priority: number;
+  done_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type HabitRow = {
+  id: string;
+  user_id: string;
+  domain_code: DomainCode;
+  goal_id: string | null;
+  title: string;
+  weekdays: number[];
+  target_value: number | null;
+  target_unit: string | null;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type HabitLogRow = {
+  id: string;
+  user_id: string;
+  habit_id: string;
+  logged_on: string;
+  done: boolean;
+  value: number | null;
+  created_at: string;
+};
+
+export type JournalEntryRow = {
+  id: string;
+  user_id: string;
+  entry_on: string;
+  mood: number | null;
+  gratitude: string | null;
+  body: string | null;
+  tags: string[];
+  created_at: string;
+  updated_at: string;
+};
+
+export type ReviewRow = {
+  id: string;
+  user_id: string;
+  period: ReviewPeriod;
+  period_start: string;
+  period_end: string;
+  status: "draft" | "submitted";
+  submitted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type DomainRatingRow = {
+  id: string;
+  user_id: string;
+  review_id: string;
+  domain_code: DomainCode;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+};
+
+export type ReviewAnswerRow = {
+  id: string;
+  user_id: string;
+  review_id: string;
+  question_key: string;
+  domain_code: DomainCode | null;
+  answer: string | null;
+  created_at: string;
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: Table<ProfileRow, "user_id">;
+      goals: Table<GoalRow, "user_id" | "domain_code" | "horizon" | "title">;
+      actions: Table<ActionRow, "user_id" | "domain_code" | "title" | "planned_on">;
+      habits: Table<HabitRow, "user_id" | "domain_code" | "title">;
+      habit_logs: Table<HabitLogRow, "user_id" | "habit_id" | "logged_on">;
+      journal_entries: Table<JournalEntryRow, "user_id" | "entry_on">;
+      reviews: Table<ReviewRow, "user_id" | "period" | "period_start" | "period_end">;
+      domain_ratings: Table<DomainRatingRow, "user_id" | "review_id" | "domain_code" | "rating">;
+      review_answers: Table<ReviewAnswerRow, "user_id" | "review_id" | "question_key">;
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      submit_daily_review: {
+        Args: { p_day: string; p_ratings: Partial<Record<DomainCode, number>>; p_answers: Record<string, string> };
+        Returns: string;
+      };
+    };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
+  };
+};

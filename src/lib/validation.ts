@@ -1,0 +1,147 @@
+import type { DomainCode, GoalHorizon } from "@/lib/supabase/database.types";
+import { isIsoDate, isValidTimezone } from "@/lib/dates";
+
+/** Form parsing shared by the server actions. Every message is shown to the user as is. */
+
+export type Parsed<T> = { ok: true; data: T } | { ok: false; error: string };
+
+export const DOMAIN_CODES: readonly DomainCode[] = ["physical", "intellectual", "relational", "spiritual", "financial"];
+export const HORIZONS: readonly GoalHorizon[] = ["year", "quarter", "month"];
+
+export const REVIEW_QUESTIONS = [
+  { key: "wins", label: "Qu'est-ce qui s'est bien passé aujourd'hui ?" },
+  { key: "improve", label: "Qu'est-ce que je ferais autrement ?" },
+  { key: "tomorrow", label: "Quelle est ma priorité pour demain ?" },
+] as const;
+
+function text(form: FormData, name: string): string {
+  const value = form.get(name);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function optionalText(form: FormData, name: string): string | null {
+  return text(form, name) || null;
+}
+
+function isDomain(value: string): value is DomainCode {
+  return (DOMAIN_CODES as readonly string[]).includes(value);
+}
+
+function isUuid(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+export function parseId(form: FormData, name = "id"): string | null {
+  const value = text(form, name);
+  return isUuid(value) ? value : null;
+}
+
+export type ProfileInput = { display_name: string; timezone: string };
+
+export function parseProfile(form: FormData): Parsed<ProfileInput> {
+  const display_name = text(form, "display_name");
+  const timezone = text(form, "timezone");
+  if (!display_name) return { ok: false, error: "Indiquez votre prénom." };
+  if (display_name.length > 80) return { ok: false, error: "Le prénom est trop long (80 caractères au plus)." };
+  if (!isValidTimezone(timezone)) return { ok: false, error: "Choisissez un fuseau horaire valide." };
+  return { ok: true, data: { display_name, timezone } };
+}
+
+export type GoalInput = {
+  title: string;
+  domain_code: DomainCode;
+  horizon: GoalHorizon;
+  success_criterion: string | null;
+  due_on: string | null;
+};
+
+export function parseGoal(form: FormData): Parsed<GoalInput> {
+  const title = text(form, "title");
+  const domain = text(form, "domain_code");
+  const horizon = text(form, "horizon");
+  const due = text(form, "due_on");
+  const success_criterion = optionalText(form, "success_criterion");
+  if (!title) return { ok: false, error: "Donnez un titre à l'objectif." };
+  if (title.length > 160) return { ok: false, error: "Le titre est trop long (160 caractères au plus)." };
+  if (!isDomain(domain)) return { ok: false, error: "Choisissez un domaine." };
+  if (!(HORIZONS as readonly string[]).includes(horizon)) return { ok: false, error: "Choisissez un horizon." };
+  if (due && !isIsoDate(due)) return { ok: false, error: "La date d'échéance n'est pas valide." };
+  if (success_criterion && success_criterion.length > 500) return { ok: false, error: "Le critère de réussite est trop long." };
+  return {
+    ok: true,
+    data: { title, domain_code: domain, horizon: horizon as GoalHorizon, success_criterion, due_on: due || null },
+  };
+}
+
+export type ActionInput = {
+  title: string;
+  domain_code: DomainCode;
+  goal_id: string | null;
+  planned_on: string;
+  priority: number;
+};
+
+export function parseAction(form: FormData, today: string): Parsed<ActionInput> {
+  const title = text(form, "title");
+  const domain = text(form, "domain_code");
+  const goal = text(form, "goal_id");
+  const planned_on = text(form, "planned_on") || today;
+  const priority = Number(text(form, "priority") || "2");
+  if (!title) return { ok: false, error: "Décrivez l'action." };
+  if (title.length > 160) return { ok: false, error: "L'action est trop longue (160 caractères au plus)." };
+  if (!isDomain(domain)) return { ok: false, error: "Choisissez un domaine." };
+  if (goal && !isUuid(goal)) return { ok: false, error: "Objectif inconnu." };
+  if (!isIsoDate(planned_on)) return { ok: false, error: "La date n'est pas valide." };
+  if (![1, 2, 3].includes(priority)) return { ok: false, error: "Choisissez une priorité." };
+  return { ok: true, data: { title, domain_code: domain, goal_id: goal || null, planned_on, priority } };
+}
+
+export type HabitInput = { title: string; domain_code: DomainCode; weekdays: number[] };
+
+export function parseHabit(form: FormData): Parsed<HabitInput> {
+  const title = text(form, "title");
+  const domain = text(form, "domain_code");
+  const weekdays = [...new Set(form.getAll("weekdays").map((v) => Number(v)))]
+    .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+    .sort((a, b) => a - b);
+  if (!title) return { ok: false, error: "Nommez l'habitude." };
+  if (title.length > 120) return { ok: false, error: "Le nom est trop long (120 caractères au plus)." };
+  if (!isDomain(domain)) return { ok: false, error: "Choisissez un domaine." };
+  if (weekdays.length === 0) return { ok: false, error: "Choisissez au moins un jour." };
+  return { ok: true, data: { title, domain_code: domain, weekdays } };
+}
+
+export type JournalInput = { mood: number | null; gratitude: string | null; body: string | null };
+
+export function parseJournal(form: FormData): Parsed<JournalInput> {
+  const moodText = text(form, "mood");
+  const mood = moodText ? Number(moodText) : null;
+  const gratitude = optionalText(form, "gratitude");
+  const body = optionalText(form, "body");
+  if (mood !== null && !(Number.isInteger(mood) && mood >= 1 && mood <= 5)) return { ok: false, error: "Choisissez une humeur." };
+  if (mood === null && !gratitude && !body) return { ok: false, error: "Écrivez quelques mots ou choisissez une humeur." };
+  if (gratitude && gratitude.length > 1000) return { ok: false, error: "La gratitude est trop longue (1 000 caractères au plus)." };
+  if (body && body.length > 20000) return { ok: false, error: "Le texte est trop long." };
+  return { ok: true, data: { mood, gratitude, body } };
+}
+
+export type ReviewInput = { ratings: Partial<Record<DomainCode, number>>; answers: Record<string, string> };
+
+export function parseReview(form: FormData): Parsed<ReviewInput> {
+  const ratings: Partial<Record<DomainCode, number>> = {};
+  for (const code of DOMAIN_CODES) {
+    const raw = text(form, `rating_${code}`);
+    if (!raw) continue;
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 1 || value > 10) return { ok: false, error: "Chaque note va de 1 à 10." };
+    ratings[code] = value;
+  }
+  if (Object.keys(ratings).length === 0) return { ok: false, error: "Notez au moins un domaine." };
+  const answers: Record<string, string> = {};
+  for (const q of REVIEW_QUESTIONS) {
+    const value = text(form, q.key);
+    if (value.length > 5000) return { ok: false, error: "Une réponse est trop longue." };
+    if (value) answers[q.key] = value;
+  }
+  return { ok: true, data: { ratings, answers } };
+}
