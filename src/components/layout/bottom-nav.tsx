@@ -15,7 +15,7 @@ const ICONS = {
   ),
   plus: <path d="M12 5v14M5 12h14" />,
   chart: <path d="M4 19V9M10 19V5M16 19v-7" />,
-  chat: <path d="M4 5h16v11H9l-5 4z" />,
+  book: <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" />,
 };
 
 export function BottomNav() {

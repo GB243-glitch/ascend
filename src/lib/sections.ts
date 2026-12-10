@@ -17,8 +17,6 @@ const domainSections: Section[] = DOMAINS.map((d) => ({
 
 export const SECTIONS: readonly Section[] = [
   { slug: "parcours", title: "My Journey", description: "Votre vision de vie, votre plan annuel et la frise de vos étapes marquantes.", increment: "G3" },
-  { slug: "objectifs", title: "Objectifs", description: "Vos objectifs annuels, trimestriels et mensuels, avec leurs jalons.", increment: "G1" },
-  { slug: "saisie", title: "Saisie rapide", description: "Cocher une habitude, noter une action ou une mesure en quelques secondes.", increment: "G1" },
   ...domainSections,
   { slug: "apprentissage", title: "Learning Center", description: "Contenus et parcours pédagogiques par domaine.", increment: "G4" },
   { slug: "coach", title: "AI Coach", description: "Analyses et propositions du coach, toujours soumises à votre validation.", increment: "H" },
