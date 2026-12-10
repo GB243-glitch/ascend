@@ -22,7 +22,7 @@ Références de conception (documents privés du propriétaire du projet) :
 | G2 | Les cinq domaines sur le modèle commun de métriques |
 | G3 | Revues semaine à année, analytique, scores explicables, Life Timeline |
 | G4 | Learning Center, notifications, rapports, export et suppression des données |
-| H | Coach IA avec recommandations validées par l'utilisateur |
+| H | Coach IA (Claude) : consentement par domaine, une analyse par jour, propositions acceptées ou ignorées par l'utilisateur |
 | I | Compagnon 3D, animations avancées |
 
 ## Hypothèses retenues (à confirmer)
