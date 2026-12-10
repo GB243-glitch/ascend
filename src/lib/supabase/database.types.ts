@@ -152,6 +152,26 @@ export type MetricEntryRow = {
   created_at: string;
 };
 
+export type LifeVisionRow = {
+  id: string;
+  user_id: string;
+  statement: string;
+  core_values: string[];
+  version: number;
+  created_at: string;
+};
+
+export type AnnualPlanRow = {
+  id: string;
+  user_id: string;
+  year: number;
+  theme: string | null;
+  /** Intention per domain, e.g. { physical: "Courir un semi-marathon" }. */
+  intentions: Partial<Record<DomainCode, string>>;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -164,6 +184,8 @@ export type Database = {
       reviews: Table<ReviewRow, "user_id" | "period" | "period_start" | "period_end">;
       domain_ratings: Table<DomainRatingRow, "user_id" | "review_id" | "domain_code" | "rating">;
       review_answers: Table<ReviewAnswerRow, "user_id" | "review_id" | "question_key">;
+      life_visions: Table<LifeVisionRow, "user_id" | "statement" | "version">;
+      annual_plans: Table<AnnualPlanRow, "user_id" | "year">;
       metrics: Table<MetricRow, "user_id" | "domain_code" | "name">;
       metric_entries: Table<MetricEntryRow, "user_id" | "metric_id" | "recorded_on" | "value">;
     };
@@ -171,6 +193,16 @@ export type Database = {
     Functions: {
       submit_daily_review: {
         Args: { p_day: string; p_ratings: Partial<Record<DomainCode, number>>; p_answers: Record<string, string> };
+        Returns: string;
+      };
+      submit_period_review: {
+        Args: {
+          p_period: "week" | "month" | "quarter" | "year";
+          p_start: string;
+          p_end: string;
+          p_ratings: Partial<Record<DomainCode, number>>;
+          p_answers: Record<string, string>;
+        };
         Returns: string;
       };
     };
