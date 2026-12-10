@@ -1,0 +1,56 @@
+export type DomainCode = "physical" | "intellectual" | "relational" | "spiritual" | "financial";
+
+export type Domain = {
+  code: DomainCode;
+  label: string;
+  navLabel: string;
+  href: string;
+  /** Tailwind classes using the domain tokens from globals.css. */
+  dotClass: string;
+  textClass: string;
+};
+
+export const DOMAINS: readonly Domain[] = [
+  { code: "physical", label: "Physique", navLabel: "Physical", href: "/physique", dotClass: "bg-physical", textClass: "text-physical-fg" },
+  { code: "intellectual", label: "Intellectuel", navLabel: "Intellectual", href: "/intellectuel", dotClass: "bg-intellectual", textClass: "text-intellectual-fg" },
+  { code: "relational", label: "Relationnel", navLabel: "Relationships", href: "/relations", dotClass: "bg-relational", textClass: "text-relational-fg" },
+  { code: "spiritual", label: "Spirituel", navLabel: "Spiritual", href: "/spirituel", dotClass: "bg-spiritual", textClass: "text-spiritual-fg" },
+  { code: "financial", label: "Financier", navLabel: "Financial", href: "/finances", dotClass: "bg-financial", textClass: "text-financial-fg" },
+];
+
+export type ReviewPeriod = "quotidienne" | "hebdomadaire" | "mensuelle" | "trimestrielle" | "annuelle";
+
+export const REVIEWS: readonly { period: ReviewPeriod; navLabel: string; title: string; href: string }[] = [
+  { period: "quotidienne", navLabel: "Daily Review", title: "Revue quotidienne", href: "/revues/quotidienne" },
+  { period: "hebdomadaire", navLabel: "Weekly Review", title: "Revue hebdomadaire", href: "/revues/hebdomadaire" },
+  { period: "mensuelle", navLabel: "Monthly Review", title: "Revue mensuelle", href: "/revues/mensuelle" },
+  { period: "trimestrielle", navLabel: "Quarterly Review", title: "Revue trimestrielle", href: "/revues/trimestrielle" },
+  { period: "annuelle", navLabel: "Annual Review", title: "Revue annuelle", href: "/revues/annuelle" },
+];
+
+export type NavItem = { href: string; label: string };
+
+export const PRIMARY_NAV: readonly NavItem[] = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/parcours", label: "My Journey" },
+];
+
+export const SECONDARY_NAV: readonly NavItem[] = [
+  { href: "/apprentissage", label: "Learning Center" },
+  { href: "/coach", label: "AI Coach" },
+  { href: "/reglages", label: "Settings" },
+];
+
+/** Mobile bottom bar: five entries, the centre one is quick entry. */
+export const MOBILE_NAV: readonly (NavItem & { icon: "home" | "target" | "plus" | "chart" | "chat" })[] = [
+  { href: "/dashboard", label: "Aujourd'hui", icon: "home" },
+  { href: "/objectifs", label: "Objectifs", icon: "target" },
+  { href: "/saisie", label: "Saisir", icon: "plus" },
+  { href: "/revues/quotidienne", label: "Revues", icon: "chart" },
+  { href: "/coach", label: "Coach", icon: "chat" },
+];
+
+/** True when the current path is the item or one of its sub-pages. */
+export function isActivePath(current: string, href: string): boolean {
+  return current === href || current.startsWith(`${href}/`);
+}

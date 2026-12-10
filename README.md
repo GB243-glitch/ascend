@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ASCEND
 
-## Getting Started
+Personal Evolution Intelligence. *Elevate your life. Build your future.*
 
-First, run the development server:
+Plateforme de développement personnel sur cinq domaines de vie : physique, intellectuel, relationnel, spirituel et financier.
+
+## État
+
+Socle de la V1 (phase F de la feuille de route) :
+
+- Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4.
+- Design system v0.1 traduit en tokens CSS, thèmes sombre et clair, préférence système respectée.
+- Authentification Supabase par e-mail et mot de passe, session rafraîchie par `src/proxy.ts`.
+- Navigation desktop (sidebar) et mobile (barre inférieure), dashboard avec états vides.
+- Schéma Supabase initial (socle, objectifs, habitudes, journal, revues) avec Row Level Security.
+
+Les écrans des modules arrivent par incréments (G1 à G4, puis IA et 3D) : voir `docs/architecture.md`.
+
+## Démarrer
 
 ```bash
+npm install
+cp .env.example .env.local   # puis renseigner l'URL et la clé publique Supabase
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sans variables Supabase, l'application démarre et affiche un avertissement sur la page de connexion.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Base de données
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Appliquer `supabase/migrations/` au projet Supabase (CLI `supabase db push`, ou l'éditeur SQL).
 
-## Learn More
+## Vérifications
 
-To learn more about Next.js, take a look at the following resources:
+| Commande | Rôle |
+| --- | --- |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Types des routes puis TypeScript |
+| `npm test` | Tests unitaires et de composants (Vitest) |
+| `npm run build` | Build de production |
+| `DATABASE_URL=… npm run test:db` | Migrations et tests RLS sur un PostgreSQL vide |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+La CI GitHub Actions exécute tout cela à chaque pull request.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Structure
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/(auth)        connexion et inscription
+src/app/(app)         application connectée : dashboard, domaines, revues, réglages
+src/components/ui     composants du design system
+src/components/layout sidebar, barre mobile, sélecteur de thème
+src/lib               navigation, thème, Supabase, authentification
+supabase/migrations   schéma SQL et politiques RLS
+supabase/tests        tests des migrations et de l'isolation des données
+```
