@@ -127,6 +127,31 @@ export type ReviewAnswerRow = {
   created_at: string;
 };
 
+export type MetricDirection = "up" | "down" | "neutral";
+
+export type MetricRow = {
+  id: string;
+  user_id: string;
+  domain_code: DomainCode;
+  name: string;
+  unit: string | null;
+  direction: MetricDirection;
+  target_value: number | null;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MetricEntryRow = {
+  id: string;
+  user_id: string;
+  metric_id: string;
+  recorded_on: string;
+  value: number;
+  note: string | null;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -139,6 +164,8 @@ export type Database = {
       reviews: Table<ReviewRow, "user_id" | "period" | "period_start" | "period_end">;
       domain_ratings: Table<DomainRatingRow, "user_id" | "review_id" | "domain_code" | "rating">;
       review_answers: Table<ReviewAnswerRow, "user_id" | "review_id" | "question_key">;
+      metrics: Table<MetricRow, "user_id" | "domain_code" | "name">;
+      metric_entries: Table<MetricEntryRow, "user_id" | "metric_id" | "recorded_on" | "value">;
     };
     Views: { [_ in never]: never };
     Functions: {

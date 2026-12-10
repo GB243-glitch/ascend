@@ -29,3 +29,17 @@ export function completionRate(done: number, total: number): number | null {
   if (total <= 0) return null;
   return Math.round((Math.min(done, total) / total) * 100);
 }
+
+export type Trend = "progress" | "decline" | "stable" | "unknown";
+
+/**
+ * Compares the latest value with the first one of the window, read in the
+ * direction the user chose (for weight, going down is progress).
+ */
+export function metricTrend(values: readonly number[], direction: "up" | "down" | "neutral"): { delta: number | null; trend: Trend } {
+  if (values.length < 2) return { delta: null, trend: "unknown" };
+  const delta = Math.round((values[values.length - 1] - values[0]) * 100) / 100;
+  if (direction === "neutral" || delta === 0) return { delta, trend: "stable" };
+  const better = direction === "up" ? delta > 0 : delta < 0;
+  return { delta, trend: better ? "progress" : "decline" };
+}

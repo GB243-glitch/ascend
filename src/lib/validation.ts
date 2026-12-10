@@ -1,4 +1,4 @@
-import type { DomainCode, GoalHorizon } from "@/lib/supabase/database.types";
+import type { DomainCode, GoalHorizon, MetricDirection } from "@/lib/supabase/database.types";
 import { isIsoDate, isValidTimezone } from "@/lib/dates";
 
 /** Form parsing shared by the server actions. Every message is shown to the user as is. */
@@ -144,4 +144,50 @@ export function parseReview(form: FormData): Parsed<ReviewInput> {
     if (value) answers[q.key] = value;
   }
   return { ok: true, data: { ratings, answers } };
+}
+
+const DIRECTIONS: readonly MetricDirection[] = ["up", "down", "neutral"];
+
+/** Accepts "72,4" as well as "72.4", as French keyboards type a comma. */
+export function parseDecimal(raw: string): number | null {
+  const cleaned = raw.replace(/\s/g, "").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return null;
+  const value = Number(cleaned);
+  return Number.isFinite(value) && Math.abs(value) < 1e12 ? value : null;
+}
+
+export type MetricInput = {
+  domain_code: DomainCode;
+  name: string;
+  unit: string | null;
+  direction: MetricDirection;
+  target_value: number | null;
+};
+
+export function parseMetric(form: FormData): Parsed<MetricInput> {
+  const domain = text(form, "domain_code");
+  const name = text(form, "name");
+  const unit = optionalText(form, "unit");
+  const direction = text(form, "direction") || "up";
+  const targetRaw = text(form, "target_value");
+  const target_value = targetRaw ? parseDecimal(targetRaw) : null;
+  if (!isDomain(domain)) return { ok: false, error: "Domaine inconnu." };
+  if (!name) return { ok: false, error: "Nommez la mesure." };
+  if (name.length > 80) return { ok: false, error: "Le nom est trop long (80 caractères au plus)." };
+  if (unit && unit.length > 24) return { ok: false, error: "L'unité est trop longue (24 caractères au plus)." };
+  if (!(DIRECTIONS as readonly string[]).includes(direction)) return { ok: false, error: "Choisissez un sens." };
+  if (targetRaw && target_value === null) return { ok: false, error: "La cible doit être un nombre." };
+  return { ok: true, data: { domain_code: domain, name, unit, direction: direction as MetricDirection, target_value } };
+}
+
+export type MetricEntryInput = { metric_id: string; value: number; recorded_on: string };
+
+export function parseMetricEntry(form: FormData, today: string): Parsed<MetricEntryInput> {
+  const metric_id = parseId(form, "metric_id");
+  const value = parseDecimal(text(form, "value"));
+  const recorded_on = text(form, "recorded_on") || today;
+  if (!metric_id) return { ok: false, error: "Mesure inconnue." };
+  if (value === null) return { ok: false, error: "Saisissez un nombre, par exemple 72,5." };
+  if (!isIsoDate(recorded_on) || recorded_on > today) return { ok: false, error: "Choisissez aujourd'hui ou un jour passé." };
+  return { ok: true, data: { metric_id, value, recorded_on } };
 }

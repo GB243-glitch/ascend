@@ -8,14 +8,16 @@ export type Domain = {
   /** Tailwind classes using the domain tokens from globals.css. */
   dotClass: string;
   textClass: string;
+  strokeClass: string;
+  fillClass: string;
 };
 
 export const DOMAINS: readonly Domain[] = [
-  { code: "physical", label: "Physique", navLabel: "Physical", href: "/physique", dotClass: "bg-physical", textClass: "text-physical-fg" },
-  { code: "intellectual", label: "Intellectuel", navLabel: "Intellectual", href: "/intellectuel", dotClass: "bg-intellectual", textClass: "text-intellectual-fg" },
-  { code: "relational", label: "Relationnel", navLabel: "Relationships", href: "/relations", dotClass: "bg-relational", textClass: "text-relational-fg" },
-  { code: "spiritual", label: "Spirituel", navLabel: "Spiritual", href: "/spirituel", dotClass: "bg-spiritual", textClass: "text-spiritual-fg" },
-  { code: "financial", label: "Financier", navLabel: "Financial", href: "/finances", dotClass: "bg-financial", textClass: "text-financial-fg" },
+  { code: "physical", label: "Physique", navLabel: "Physical", href: "/physique", dotClass: "bg-physical", textClass: "text-physical-fg", strokeClass: "stroke-physical", fillClass: "fill-physical" },
+  { code: "intellectual", label: "Intellectuel", navLabel: "Intellectual", href: "/intellectuel", dotClass: "bg-intellectual", textClass: "text-intellectual-fg", strokeClass: "stroke-intellectual", fillClass: "fill-intellectual" },
+  { code: "relational", label: "Relationnel", navLabel: "Relationships", href: "/relations", dotClass: "bg-relational", textClass: "text-relational-fg", strokeClass: "stroke-relational", fillClass: "fill-relational" },
+  { code: "spiritual", label: "Spirituel", navLabel: "Spiritual", href: "/spirituel", dotClass: "bg-spiritual", textClass: "text-spiritual-fg", strokeClass: "stroke-spiritual", fillClass: "fill-spiritual" },
+  { code: "financial", label: "Financier", navLabel: "Financial", href: "/finances", dotClass: "bg-financial", textClass: "text-financial-fg", strokeClass: "stroke-financial", fillClass: "fill-financial" },
 ];
 
 export type ReviewPeriod = "quotidienne" | "hebdomadaire" | "mensuelle" | "trimestrielle" | "annuelle";

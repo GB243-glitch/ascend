@@ -1,7 +1,7 @@
 import "server-only";
 import type { AppContext } from "./context";
 import { addDays, weekdayOf } from "@/lib/dates";
-import type { ActionRow, DomainRatingRow, GoalRow, HabitRow, JournalEntryRow, ReviewAnswerRow, ReviewRow } from "@/lib/supabase/database.types";
+import type { DomainCode, MetricEntryRow, MetricRow, ActionRow, DomainRatingRow, GoalRow, HabitRow, JournalEntryRow, ReviewAnswerRow, ReviewRow } from "@/lib/supabase/database.types";
 
 /** Read helpers. Each query is scoped by RLS; failures surface as empty lists. */
 
@@ -104,4 +104,48 @@ export async function getRecentReviews(ctx: AppContext, days = 7): Promise<Daily
     .lte("period_start", ctx.today)
     .order("period_start", { ascending: false });
   return withDetails(ctx, data ?? []);
+}
+
+export type MetricWithEntries = MetricRow & {
+  entries: MetricEntryRow[];
+};
+
+export type DomainPageData = {
+  goals: GoalRow[];
+  habits: HabitWithStatus[];
+  metrics: MetricWithEntries[];
+  /** This domain's evening ratings, oldest first, over the last 30 days. */
+  ratings: { day: string; rating: number }[];
+};
+
+export async function getDomainPageData(ctx: AppContext, domain: DomainCode): Promise<DomainPageData> {
+  const { supabase, today } = ctx;
+  const since = addDays(today, -30);
+  const [goalsRes, habits, metricsRes, reviewsRes] = await Promise.all([
+    supabase.from("goals").select("*").eq("domain_code", domain).in("status", ["active", "paused"]).order("created_at"),
+    getTodayHabits(ctx),
+    supabase.from("metrics").select("*").eq("domain_code", domain).eq("active", true).order("created_at"),
+    supabase.from("reviews").select("id, period_start").eq("period", "day").eq("status", "submitted").gt("period_start", since).order("period_start"),
+  ]);
+  const metrics = metricsRes.data ?? [];
+  const reviews = reviewsRes.data ?? [];
+  const [entriesRes, ratingsRes] = await Promise.all([
+    metrics.length
+      ? supabase.from("metric_entries").select("*").in("metric_id", metrics.map((m) => m.id)).gt("recorded_on", since).order("recorded_on")
+      : Promise.resolve({ data: [] as MetricEntryRow[] }),
+    reviews.length
+      ? supabase.from("domain_ratings").select("review_id, rating").eq("domain_code", domain).in("review_id", reviews.map((r) => r.id))
+      : Promise.resolve({ data: [] as { review_id: string; rating: number }[] }),
+  ]);
+  const entries = entriesRes.data ?? [];
+  const ratingByReview = new Map((ratingsRes.data ?? []).map((r) => [r.review_id, r.rating]));
+  return {
+    goals: goalsRes.data ?? [],
+    habits: habits.filter((h) => h.domain_code === domain),
+    metrics: metrics.map((m) => ({ ...m, entries: entries.filter((e) => e.metric_id === m.id) })),
+    ratings: reviews.flatMap((r) => {
+      const rating = ratingByReview.get(r.id);
+      return rating === undefined ? [] : [{ day: r.period_start, rating }];
+    }),
+  };
 }
