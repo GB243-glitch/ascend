@@ -10,6 +10,15 @@ do $$ begin
   assert (select count(*) from public.user_settings) = 2, 'réglages créés à l''inscription';
 end $$;
 
+-- Un utilisateur connecté peut lire et modifier son profil (droits de table accordés).
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+update public.profiles set display_name = 'Awa', timezone = 'Africa/Lagos', onboarded_at = now();
+do $$ begin
+  assert (select display_name from public.profiles) = 'Awa', 'A modifie son profil';
+end $$;
+reset role;
+
 -- User A creates data.
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
@@ -95,7 +104,11 @@ end $$;
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 do $$ begin
-  assert (select count(*) from public.goals) = 0, 'un visiteur anonyme ne voit aucun objectif';
+  begin
+    perform count(*) from public.goals;
+    raise exception 'ÉCHEC : un visiteur anonyme lit la table des objectifs';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 reset role;
