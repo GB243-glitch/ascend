@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { REVIEWS } from "@/lib/navigation";
-import { ComingSoon } from "../../coming-soon";
+import { PERIOD_BY_SLUG } from "@/lib/periods";
+import { PeriodReview } from "./period-review";
 
 export function generateStaticParams() {
   return REVIEWS.filter((r) => r.period !== "quotidienne").map((r) => ({ periode: r.period }));
@@ -15,14 +17,24 @@ export async function generateMetadata({ params }: PageProps<"/revues/[periode]"
   return { title: findReview((await params).periode)?.title };
 }
 
-export default async function ReviewPage({ params }: PageProps<"/revues/[periode]">) {
-  const review = findReview((await params).periode);
+async function Content({ slug, searchParams }: { slug: string; searchParams: PageProps<"/revues/[periode]">["searchParams"] }) {
+  const review = findReview(slug);
+  const period = review ? PERIOD_BY_SLUG[review.period] : undefined;
+  if (!review || !period) notFound();
+  const previous = (await searchParams).precedente === "1";
+  return <PeriodReview period={period} slug={slug} previous={previous} />;
+}
+
+export default async function ReviewPage({ params, searchParams }: PageProps<"/revues/[periode]">) {
+  const slug = (await params).periode;
+  const review = findReview(slug);
   if (!review) notFound();
   return (
-    <ComingSoon
-      title={review.title}
-      description="Bilan guidé de la période : ce qui a été fait, vos notes par domaine, vos leçons et vos priorités."
-      increment="G3"
-    />
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <h1 className="font-display text-3xl font-semibold">{review.title}</h1>
+      <Suspense fallback={<div className="h-96" aria-busy="true" />}>
+        <Content slug={slug} searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }

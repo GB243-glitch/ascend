@@ -127,7 +127,7 @@ export function parseJournal(form: FormData): Parsed<JournalInput> {
 
 export type ReviewInput = { ratings: Partial<Record<DomainCode, number>>; answers: Record<string, string> };
 
-export function parseReview(form: FormData): Parsed<ReviewInput> {
+export function parseReview(form: FormData, questions: readonly { key: string }[] = REVIEW_QUESTIONS): Parsed<ReviewInput> {
   const ratings: Partial<Record<DomainCode, number>> = {};
   for (const code of DOMAIN_CODES) {
     const raw = text(form, `rating_${code}`);
@@ -138,7 +138,7 @@ export function parseReview(form: FormData): Parsed<ReviewInput> {
   }
   if (Object.keys(ratings).length === 0) return { ok: false, error: "Notez au moins un domaine." };
   const answers: Record<string, string> = {};
-  for (const q of REVIEW_QUESTIONS) {
+  for (const q of questions) {
     const value = text(form, q.key);
     if (value.length > 5000) return { ok: false, error: "Une réponse est trop longue." };
     if (value) answers[q.key] = value;
@@ -190,4 +190,35 @@ export function parseMetricEntry(form: FormData, today: string): Parsed<MetricEn
   if (value === null) return { ok: false, error: "Saisissez un nombre, par exemple 72,5." };
   if (!isIsoDate(recorded_on) || recorded_on > today) return { ok: false, error: "Choisissez aujourd'hui ou un jour passé." };
   return { ok: true, data: { metric_id, value, recorded_on } };
+}
+
+export type VisionInput = { statement: string; core_values: string[] };
+
+export function parseVision(form: FormData): Parsed<VisionInput> {
+  const statement = text(form, "statement");
+  const seen = new Set<string>();
+  const core_values = text(form, "core_values")
+    .split(/[,;\n]/)
+    .map((v) => v.trim())
+    .filter((v) => v && !seen.has(v.toLowerCase()) && seen.add(v.toLowerCase()));
+  if (!statement) return { ok: false, error: "Décrivez votre vision en quelques phrases." };
+  if (statement.length > 4000) return { ok: false, error: "La vision est trop longue (4 000 caractères au plus)." };
+  if (core_values.length > 10) return { ok: false, error: "Gardez au plus 10 valeurs." };
+  if (core_values.some((v) => v.length > 40)) return { ok: false, error: "Chaque valeur tient en 40 caractères au plus." };
+  return { ok: true, data: { statement, core_values } };
+}
+
+export type AnnualPlanInput = { theme: string | null; intentions: Partial<Record<DomainCode, string>> };
+
+export function parseAnnualPlan(form: FormData): Parsed<AnnualPlanInput> {
+  const theme = optionalText(form, "theme");
+  if (theme && theme.length > 120) return { ok: false, error: "Le thème est trop long (120 caractères au plus)." };
+  const intentions: Partial<Record<DomainCode, string>> = {};
+  for (const code of DOMAIN_CODES) {
+    const value = text(form, `intention_${code}`);
+    if (value.length > 300) return { ok: false, error: "Une intention est trop longue (300 caractères au plus)." };
+    if (value) intentions[code] = value;
+  }
+  if (!theme && Object.keys(intentions).length === 0) return { ok: false, error: "Donnez un thème ou au moins une intention." };
+  return { ok: true, data: { theme, intentions } };
 }
