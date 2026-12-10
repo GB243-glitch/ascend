@@ -1,26 +1,175 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * ASCEND design tokens (design system v0.1).
+ * Dark is the default theme. [data-theme] on <html> forces a theme;
+ * without it the system preference decides.
+ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0d17;
+  --surface: #111427;
+  --card: #151935;
+  --elevated: #1c2143;
+  --border: #262b4a;
+  --border-strong: #333a63;
+  --text: #f2f3fa;
+  --text-muted: #a3a8c3;
+  --text-subtle: #8a8fb0;
+  --link: #a496ff;
+  --success: #4fd19a;
+  --warning: #f2c25b;
+  --error: #ff7a7a;
+  --info: #6baeff;
+  --on-error: #0b0d17;
+  --nav-active: #1c2143;
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --elev-float: 0 8px 24px rgb(0 0 0 / 0.35);
+  --elev-modal: 0 24px 64px rgb(0 0 0 / 0.5);
+  --physical-fg: #38bfa7;
+  --intellectual-fg: #9278f6;
+  --relational-fg: #ee987d;
+  --spiritual-fg: #78b98a;
+  --financial-fg: #d5b65f;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --elevated: #ffffff;
+  --border: #e3e6f0;
+  --border-strong: #d5d9e6;
+  --text: #12142a;
+  --text-muted: #5b6080;
+  --text-subtle: #5b6080;
+  --link: #5b45e0;
+  --success: #237a52;
+  --warning: #8a6b12;
+  --error: #c93c3c;
+  --info: #2e6fd0;
+  --on-error: #ffffff;
+  --nav-active: #ece9ff;
+  --elev-card: 0 1px 2px rgb(18 20 42 / 0.06), 0 8px 24px rgb(18 20 42 / 0.06);
+  --elev-float: 0 8px 24px rgb(18 20 42 / 0.1);
+  --elev-modal: 0 24px 64px rgb(18 20 42 / 0.18);
+  --physical-fg: #1a7a69;
+  --intellectual-fg: #6e57e0;
+  --relational-fg: #b0533a;
+  --spiritual-fg: #3e7f51;
+  --financial-fg: #8a6b12;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --card: #ffffff;
+    --elevated: #ffffff;
+    --border: #e3e6f0;
+    --border-strong: #d5d9e6;
+    --text: #12142a;
+    --text-muted: #5b6080;
+    --text-subtle: #5b6080;
+    --link: #5b45e0;
+    --success: #237a52;
+    --warning: #8a6b12;
+    --error: #c93c3c;
+    --info: #2e6fd0;
+    --on-error: #ffffff;
+    --nav-active: #ece9ff;
+    --elev-card: 0 1px 2px rgb(18 20 42 / 0.06), 0 8px 24px rgb(18 20 42 / 0.06);
+    --elev-float: 0 8px 24px rgb(18 20 42 / 0.1);
+    --elev-modal: 0 24px 64px rgb(18 20 42 / 0.18);
+    --physical-fg: #1a7a69;
+    --intellectual-fg: #6e57e0;
+    --relational-fg: #b0533a;
+    --spiritual-fg: #3e7f51;
+    --financial-fg: #8a6b12;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-elevated: var(--elevated);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-link: var(--link);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --color-on-error: var(--on-error);
+  --color-nav-active: var(--nav-active);
+
+  /* Brand palette (fixed in both themes) */
+  --color-primary: #806bff;
+  --color-primary-600: #6a55f0;
+  --color-primary-700: #5b45e0;
+  --color-secondary: #3457d5;
+  --color-accent: #43c6c8;
+
+  /* Life domains: fill colours are fixed, *-fg variants adapt for text contrast */
+  --color-physical: #38bfa7;
+  --color-intellectual: #9278f6;
+  --color-relational: #ee987d;
+  --color-spiritual: #78b98a;
+  --color-financial: #d5b65f;
+  --color-physical-fg: var(--physical-fg);
+  --color-intellectual-fg: var(--intellectual-fg);
+  --color-relational-fg: var(--relational-fg);
+  --color-spiritual-fg: var(--spiritual-fg);
+  --color-financial-fg: var(--financial-fg);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-card: var(--elev-card);
+  --shadow-float: var(--elev-float);
+  --shadow-modal: var(--elev-modal);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 200ms var(--ease-standard), color 200ms var(--ease-standard);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid #806bff;
+  outline-offset: 3px;
+}
+
+/* Respect the user's motion preference: no movement, short fades only. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 100ms !important;
+    scroll-behavior: auto !important;
+  }
 }
