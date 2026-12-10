@@ -199,6 +199,33 @@ export type MilestoneRow = {
   created_at: string;
 };
 
+export type CoachAnalysisRow = {
+  id: string;
+  user_id: string;
+  analysis_date: string;
+  status: "pending" | "ready";
+  summary: string | null;
+  domains: DomainCode[];
+  model: string | null;
+  created_at: string;
+};
+
+export type CoachRecommendationRow = {
+  id: string;
+  user_id: string;
+  analysis_id: string;
+  domain_code: DomainCode;
+  title: string;
+  rationale: string;
+  kind: "habit" | "action";
+  item_title: string;
+  weekdays: number[] | null;
+  due_in_days: number | null;
+  status: "proposed" | "accepted" | "dismissed";
+  decided_at: string | null;
+  created_at: string;
+};
+
 export type ConsentRow = {
   id: string;
   user_id: string;
@@ -228,6 +255,11 @@ export type Database = {
       consents: Table<ConsentRow, "user_id" | "domain_code" | "scope">;
       metrics: Table<MetricRow, "user_id" | "domain_code" | "name">;
       metric_entries: Table<MetricEntryRow, "user_id" | "metric_id" | "recorded_on" | "value">;
+      coach_analyses: Table<CoachAnalysisRow, "user_id" | "analysis_date">;
+      coach_recommendations: Table<
+        CoachRecommendationRow,
+        "user_id" | "analysis_id" | "domain_code" | "title" | "rationale" | "kind" | "item_title"
+      >;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -236,6 +268,7 @@ export type Database = {
         Returns: string;
       };
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
+      accept_coach_recommendation: { Args: { p_id: string; p_today: string }; Returns: undefined };
       submit_period_review: {
         Args: {
           p_period: "week" | "month" | "quarter" | "year";
